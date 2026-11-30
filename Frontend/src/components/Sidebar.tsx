@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import logoImg from '../assets/logo.png';
 import { obtenerSesion } from '../auth';
 import CambiarContrasena from './CambiarContrasena';
 
@@ -16,7 +17,7 @@ const ITEMS_MODULO = ['colaboradores', 'materiales', 'inventario', 'tareas', 'tu
 export const Sidebar = ({ activeTab, onSelectTab, onLogout, proyecto, onSalirProyecto, puedeVerModulo }: SidebarProps) => {
   const [modalContrasena, setModalContrasena] = useState(false);
   const sinProyecto = !proyecto;
-  const puedeVer = (tab: string) => (puedeVerModulo ? puedeVerModulo(tab) : !ITEMS_MODULO.includes(tab));
+  const puedeVer = (tab: string) => (puedeVerModulo ? puedeVerModulo(tab) : true);
 
   const manejarClick = (tab: string) => {
     if (sinProyecto && ITEMS_MODULO.includes(tab)) {
@@ -151,4 +152,3 @@ export const Sidebar = ({ activeTab, onSelectTab, onLogout, proyecto, onSalirPro
     </div>
   );
 };
-import logoImg from '../assets/logo.png';

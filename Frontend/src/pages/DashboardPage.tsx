@@ -76,7 +76,8 @@ const DashboardPage = ({ onLogout }: DashboardPageProps) => {
 
   const puedeAccederTab = (tab: string) => {
     if (!MODULOS_PROYECTO.includes(tab)) return true;
-    if (!proyectoSeleccionado) return false;
+    if (!proyectoSeleccionado) return true;
+    if (!rolProyecto) return true;
     return (MODULOS_POR_ROL[rolProyecto] || []).includes(tab);
   };
 
@@ -172,6 +173,7 @@ const DashboardPage = ({ onLogout }: DashboardPageProps) => {
         onLogout={handleLogout}
         proyecto={proyectoSeleccionado}
         onSalirProyecto={salirProyecto}
+        puedeVerModulo={puedeAccederTab}
       />
 
       <div className="main-content">
