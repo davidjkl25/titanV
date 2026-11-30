@@ -70,21 +70,6 @@ const LoginPage = ({ onLoginSuccess }: LoginPageProps) => {
     }, 500);
   };
 
-  const handleLoginGoogleModal = async (email: string, name: string) => {
-    try {
-      const respuesta = await axios.post(`${API_URL}/auth/google`, {
-        credential: `google_login:${email.trim()}:${name.trim()}`,
-      });
-      guardarSesion(respuesta.data);
-      setModalGoogleAbierto(false);
-      finalizarLoginExitoso();
-    } catch (error: any) {
-      const detalle =
-        error.response?.data?.detail || error.message || 'Error al autenticar con Google.';
-      throw new Error(detalle);
-    }
-  };
-
   const handleCorreoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setCorreo(e.target.value);
   };
@@ -127,7 +112,10 @@ const LoginPage = ({ onLoginSuccess }: LoginPageProps) => {
       <VentanaGoogleLogin
         isOpen={modalGoogleAbierto}
         onClose={() => setModalGoogleAbierto(false)}
-        onLogin={handleLoginGoogleModal}
+        onSuccess={() => {
+          setModalGoogleAbierto(false);
+          finalizarLoginExitoso();
+        }}
       />
     </>
   );

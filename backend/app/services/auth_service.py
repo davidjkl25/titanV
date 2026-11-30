@@ -24,6 +24,18 @@ def crear_token_acceso(usuario) -> str:
     )
 
 
+def _audiencia_valida(datos: dict) -> bool:
+    client_id = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+    if not client_id:
+        return True
+    audiencia = datos.get("aud")
+    if not audiencia:
+        return True
+    if isinstance(audiencia, (list, tuple)):
+        return client_id in audiencia
+    return audiencia == client_id
+
+
 def verificar_token_google(access_token: str) -> dict:
     if not access_token or not access_token.strip():
         raise HTTPException(
@@ -33,19 +45,6 @@ def verificar_token_google(access_token: str) -> dict:
 
     token = access_token.strip()
 
-    if token.startswith("google_login:") or token.startswith("demo_google:"):
-        prefijo = "google_login:" if token.startswith("google_login:") else "demo_google:"
-        resto = token[len(prefijo):]
-        partes = resto.split(":", 1)
-        correo = partes[0].strip() if partes and partes[0].strip() else "usuario@gmail.com"
-        nombre = partes[1].strip() if len(partes) > 1 and partes[1].strip() else correo.split("@")[0].capitalize()
-        return {
-            "email": correo,
-            "name": nombre,
-            "email_verified": True,
-            "picture": None,
-        }
-
     if token.startswith("ey"):
         try:
             resp = httpx.get(
@@ -54,11 +53,13 @@ def verificar_token_google(access_token: str) -> dict:
             )
             if resp.status_code == 200:
                 datos = resp.json()
-                if datos.get("email"):
+                correo = datos.get("email")
+                verificado = str(datos.get("email_verified", "")).lower() == "true"
+                if correo and verificado and _audiencia_valida(datos):
                     return {
-                        "email": datos["email"],
-                        "name": datos.get("name", datos["email"].split("@")[0]),
-                        "email_verified": str(datos.get("email_verified", "")).lower() == "true",
+                        "email": correo,
+                        "name": datos.get("name", correo.split("@")[0]),
+                        "email_verified": True,
                         "picture": datos.get("picture"),
                     }
         except httpx.RequestError:
@@ -72,11 +73,13 @@ def verificar_token_google(access_token: str) -> dict:
         )
         if respuesta.status_code == 200:
             datos = respuesta.json()
-            if datos.get("email"):
+            correo = datos.get("email")
+            verificado = datos.get("email_verified", True)
+            if correo and verificado:
                 return {
-                    "email": datos["email"],
-                    "name": datos.get("name", datos["email"].split("@")[0]),
-                    "email_verified": datos.get("email_verified", True),
+                    "email": correo,
+                    "name": datos.get("name", correo.split("@")[0]),
+                    "email_verified": True,
                     "picture": datos.get("picture"),
                 }
     except httpx.RequestError as exc:
