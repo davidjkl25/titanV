@@ -68,6 +68,8 @@ def add_colaborador(
         # El enlace se creó y es válido; solo no llegó el correo. El Arquitecto
         # puede copiar el enlace de la respuesta y compartirlo manualmente.
         motivo = str(error)
+    except Exception:
+        motivo = "No se pudo enviar el correo."
 
     mensaje = (
         "Invitación enviada por correo a la persona invitada."

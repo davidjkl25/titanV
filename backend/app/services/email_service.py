@@ -19,27 +19,34 @@ class EmailError(Exception):
     """Se lanza cuando el envío de correo falla."""
 
 
+def _limpiar(valor: str | None) -> str:
+    return (valor or "").strip().strip('"').strip("'").strip()
+
+
 def _config_smtp() -> dict | None:
-    host = os.getenv("SMTP_HOST")
-    port = os.getenv("SMTP_PORT")
-    user = os.getenv("SMTP_USER")
-    pwd = os.getenv("SMTP_PASSWORD")
+    host = _limpiar(os.getenv("SMTP_HOST"))
+    port = _limpiar(os.getenv("SMTP_PORT"))
+    user = _limpiar(os.getenv("SMTP_USER"))
+    pwd = _limpiar(os.getenv("SMTP_PASSWORD")).replace(" ", "")
     if not all([host, port, user, pwd]):
         return None
-    pwd = pwd.replace(" ", "").strip()
-    return {"host": host, "port": int(port), "user": user.strip(), "pwd": pwd}
+    try:
+        puerto = int(port)
+    except ValueError:
+        return None
+    return {"host": host, "port": puerto, "user": user, "pwd": pwd}
 
 
 def _correo_desde() -> str:
-    return os.getenv("EMAIL_FROM", os.getenv("SMTP_USER", ""))
+    return _limpiar(os.getenv("EMAIL_FROM", os.getenv("SMTP_USER", "")))
 
 
 def _nombre_desde() -> str:
-    return os.getenv("EMAIL_FROM_NAME", "Titan V")
+    return _limpiar(os.getenv("EMAIL_FROM_NAME", "Titan V")) or "Titan V"
 
 
 def _frontend_url() -> str:
-    return os.getenv("FRONTEND_URL", "http://localhost:5173")
+    return _limpiar(os.getenv("FRONTEND_URL", "http://localhost:5173")).rstrip("/") or "http://localhost:5173"
 
 
 def construir_url_invitacion(token: str) -> str:
@@ -61,7 +68,7 @@ def _enviar(destinatario: str, asunto: str, cuerpo_html: str) -> None:
     msg.add_alternative(cuerpo_html, subtype="html")
 
     try:
-        with smtplib.SMTP(cfg["host"], cfg["port"]) as server:
+        with smtplib.SMTP(cfg["host"], cfg["port"], timeout=10) as server:
             server.starttls()
             server.login(cfg["user"], cfg["pwd"])
             server.send_message(msg)

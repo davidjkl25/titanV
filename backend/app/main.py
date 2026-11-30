@@ -23,6 +23,10 @@ from app.routers.turno_router import router as turno_router
 from app.routers.usuario_router import router as usuario_router
 
 
+def _limpiar_origen(valor: str) -> str:
+    return valor.strip().strip('"').strip("'").strip().rstrip("/")
+
+
 def _origenes_permitidos() -> list[str]:
     origenes = [
         "http://localhost:5173",
@@ -31,11 +35,12 @@ def _origenes_permitidos() -> list[str]:
         "http://127.0.0.1:5174",
         "http://localhost:3000",
         "http://127.0.0.1:3000",
+        "https://titanv-1.onrender.com",
     ]
     for variable in ("CORS_ORIGINS", "FRONTEND_URL"):
         valor = os.getenv(variable, "")
         for origen in valor.split(","):
-            origen = origen.strip().rstrip("/")
+            origen = _limpiar_origen(origen)
             if origen and origen not in origenes:
                 origenes.append(origen)
     return origenes
